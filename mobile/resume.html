@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>上顿渡漫游 · 手机轻量版</title>
+<style>
+body{margin:0;color:#f3f7f6;background:#102330;font:1rem system-ui;min-height:100svh;display:grid;place-items:center}
+main{box-sizing:border-box;width:min(100%,29rem);padding:1.5rem}
+p{line-height:1.6}progress{width:100%;margin-bottom:1rem}
+button{border:1px solid #99cbc4;border-radius:.5rem;background:#244e54;color:#fff;font:inherit;min-height:48px;padding:0 1.25rem}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#102330}
+</style>
+<main><h1>上顿渡漫游</h1>
+<p id="status" role="status">手机轻量版约 32 MB，可继续未完成的下载。</p>
+<progress id="progress" max="100" value="0" hidden></progress>
+<button id="start">下载并进入</button></main>
+<script>
+const parts = [{"url": "retry-6d6fc123-00.bin", "size": 1048576}, {"url": "retry-6d6fc123-01.bin", "size": 1048576}, {"url": "retry-6d6fc123-02.bin", "size": 1048576}, {"url": "retry-6d6fc123-03.bin", "size": 1048576}, {"url": "retry-6d6fc123-04.bin", "size": 1048576}, {"url": "retry-6d6fc123-05.bin", "size": 1048576}, {"url": "retry-6d6fc123-06.bin", "size": 1048576}, {"url": "retry-6d6fc123-07.bin", "size": 1048576}, {"url": "retry-6d6fc123-08.bin", "size": 1048576}, {"url": "retry-6d6fc123-09.bin", "size": 1048576}, {"url": "retry-6d6fc123-10.bin", "size": 1048576}, {"url": "retry-6d6fc123-11.bin", "size": 1048576}, {"url": "retry-6d6fc123-12.bin", "size": 1048576}, {"url": "retry-6d6fc123-13.bin", "size": 1048576}, {"url": "retry-6d6fc123-14.bin", "size": 1048576}, {"url": "retry-6d6fc123-15.bin", "size": 1048576}, {"url": "retry-6d6fc123-16.bin", "size": 1048576}, {"url": "retry-6d6fc123-17.bin", "size": 1048576}, {"url": "retry-6d6fc123-18.bin", "size": 1048576}, {"url": "retry-6d6fc123-19.bin", "size": 1048576}, {"url": "retry-6d6fc123-20.bin", "size": 1048576}, {"url": "retry-6d6fc123-21.bin", "size": 1048576}, {"url": "retry-6d6fc123-22.bin", "size": 1048576}, {"url": "retry-6d6fc123-23.bin", "size": 1048576}, {"url": "retry-6d6fc123-24.bin", "size": 1048576}, {"url": "retry-6d6fc123-25.bin", "size": 1048576}, {"url": "retry-6d6fc123-26.bin", "size": 1048576}, {"url": "retry-6d6fc123-27.bin", "size": 1048576}, {"url": "retry-6d6fc123-28.bin", "size": 1048576}, {"url": "retry-6d6fc123-29.bin", "size": 1048576}, {"url": "retry-6d6fc123-30.bin", "size": 778088}];
+const button = document.querySelector('#start');
+const status = document.querySelector('#status');
+const progress = document.querySelector('#progress');
+const total = parts.reduce((sum, part) => sum + part.size, 0);
+const blocks = new Array(parts.length);
+
+async function receive(cache, part) {
+  const key = new URL(part.url, location.href);
+  const saved = await cache?.match(key).catch(() => undefined);
+  if (saved) return saved.blob();
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(key, {signal: AbortSignal.timeout(25000)});
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      const block = await response.blob();
+      if (block.size !== part.size) throw Error('Incomplete part');
+      await cache?.put(key, new Response(block)).catch(() => {});
+      return block;
+    } catch (error) {
+      if (attempt === 3) throw error;
+    }
+  }
+}
+
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  progress.hidden = false;
+  status.textContent = '开始连接，正在下载第一批场景数据。';
+  try {
+    if (!window.DecompressionStream || !window.Blob) throw Error('unsupported');
+    const cache = await Promise.race([
+      window.caches?.open('shangdundu-mobile-retry-v1').catch(() => undefined),
+      new Promise(resolve => setTimeout(resolve, 1500)),
+    ]);
+    let next = 0;
+    let received = 0;
+    let failure;
+    const download = async () => {
+      while (!failure && next < parts.length) {
+        const index = next++;
+        try {
+          blocks[index] ??= await receive(cache, parts[index]);
+          received += blocks[index].size;
+          progress.value = 100 * received / total;
+          status.textContent = '已下载 ' + (received / 1000000).toFixed(1) + ' / 32.2 MB';
+        } catch (error) {
+          failure = error;
+        }
+      }
+    };
+    await Promise.all([download(), download(), download(), download()]);
+    if (failure) throw failure;
+    status.textContent = '下载完成，正在解压并建立三维场景。';
+    const stream = new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip'));
+    const game = await new Response(stream, {headers:{'Content-Type':'text/html;charset=utf-8'}}).blob();
+    const frame = document.createElement('iframe');
+    frame.title = '上顿渡三维漫游';
+    frame.allowFullscreen = true;
+    const gameUrl = URL.createObjectURL(game);
+    frame.addEventListener('load', () => URL.revokeObjectURL(gameUrl), {once:true});
+    frame.src = gameUrl;
+    document.body.append(frame);
+  } catch (error) {
+    status.textContent = error.message === 'unsupported'
+      ? '当前浏览器不支持解压，请用新版 Safari 或 Chrome。'
+      : '本次下载中断。点「继续下载」，成功分片会保留。';
+    button.textContent = '继续下载';
+    button.disabled = false;
+  }
+});
+</script>
+</html>
