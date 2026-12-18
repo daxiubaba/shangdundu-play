@@ -1,0 +1,42 @@
+{
+  "source": "original OSM r8898103 EN outer minus FOUR islands/holes; no site transform",
+  "target": {
+    "entry": "regions/river/完整度候选/运行态13/index.html",
+    "spawn": "desktop-0",
+    "label": "河畔落日",
+    "ENH": [
+      -64.43580932152629,
+      -123.47663819176779,
+      0.64
+    ],
+    "yaw": 0.5819648030526687,
+    "pitch": -0.051
+  },
+  "material": 44,
+  "color": [
+    0.5647115056965487,
+    0.7230551289161951,
+    0.33245153633549385
+  ],
+  "groundH": -0.13199999928474426,
+  "waterH": -1.8,
+  "originalArea": 13220.344522932095,
+  "removedArea": 10579.264978791276,
+  "outputs": [
+    {
+      "file": "ground-cut-0.bin",
+      "sourceGeometry": "geometry-3.bin",
+      "sourceOffset": 2683040,
+      "sourceVertices": 2320,
+      "sourceIndices": 2319,
+      "vertices": 498,
+      "sha256": "420742737e9b873beb83291b2141b00d04b99b8805a98bd6ff1ecdbda20ed995"
+    }
+  ],
+  "inputs": [
+    {
+      "file": "geometry-3.bin",
+      "sha256": "dbd8b35c519ee852192d649dd4c4da817422f23ed394d1f29ab343903021b4e6"
+    }
+  ]
+}
