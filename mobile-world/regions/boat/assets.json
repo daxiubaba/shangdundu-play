@@ -1,0 +1,28 @@
+{
+  "pond": {
+    "bytes": 10402164,
+    "files": [
+      "pond-0.bin",
+      "pond-1.bin",
+      "pond-2.bin"
+    ],
+    "sha256": "8ac7e7e07ff6e2d4ed724e1362263cb47ea28c81ef893fd22e6f58ec5e97a80a"
+  },
+  "boat": {
+    "bytes": 13514396,
+    "files": [
+      "boat-0.bin",
+      "boat-1.bin",
+      "boat-2.bin",
+      "boat-3.bin"
+    ],
+    "sha256": "6810e54ae6c60a28a8b28de93386e411f9b5c13c39aef33cc4a60fa4b86e5ea9"
+  },
+  "gate": {
+    "bytes": 2050184,
+    "files": [
+      "gate-0.bin"
+    ],
+    "sha256": "69d08161dc07bbcac4cc6ec8338ed35a8160149730a4fea6826a74c708733dc6"
+  }
+}

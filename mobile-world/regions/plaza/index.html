@@ -1,0 +1,39 @@
+﻿<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>上顿渡 · 河滨广场</title>
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="plaza.css">
+</head>
+<body>
+<div id="world"></div>
+<section id="loading" class="guide" aria-live="polite">
+  <h1>河滨广场</h1>
+  <p id="progress">正在加载广场模型…</p>
+  <button id="retry" type="button" hidden>重试</button>
+  <a id="loading-back" href="../../index.html" hidden>返回全区</a>
+</section>
+<section id="modes" hidden></section>
+<div id="weather-ui"><button id="weather-toggle" type="button">切换光照</button><div id="weather-options" hidden><button id="day">晴天</button><button id="cloudy">阴天</button><button id="rain">下雨</button><button id="fog">雾天</button><button id="dusk">晚霞</button><button id="night">蓝调开关</button></div></div>
+<div class="tray"><button id="view" type="button">本区地点</button></div>
+<div id="places" hidden><button id="districtMap" type="button">河滨广场</button><div id="mapCard" hidden><p>可从广场和沿河一段连续步行。</p><div id="point-list"></div></div></div>
+<div id="stick" role="application" aria-label="移动摇杆"><div id="nub"></div></div>
+<div id="scope" class="guide">广场手机分区</div>
+<button id="point-toggle" class="guide" type="button">地点</button>
+<div id="quick-shade" class="guide" hidden><section id="quick" role="dialog" aria-modal="true" aria-label="本区地点"><div><strong>河滨广场</strong><button id="quick-close" aria-label="关闭地点">×</button></div><div id="quick-points"></div></section></div>
+<script src="../../shared/town-source.js"></script><script src="../../shared/ambient.js"></script><script src="../../shared/regions.js"></script><script src="../../shared/region-host.js" data-region="plaza"></script><script src="three.js"></script>
+<script src="desktop-sky.js"></script>
+<script src="menu.js"></script>
+<script src="site-coordinates.js"></script>
+<script src="loader.js"></script>
+<script src="actor-source.js"></script>
+<script src="actors.js"></script>
+<script src="weather-adapter.js"></script>
+<script src="solid-cells.js"></script><script src="run-jump.js"></script><script src="connectors.js"></script><script>
+(()=>{const s=document.createElement('script');s.src=location.pathname.includes('/regions/plaza')?'../../shared/mobile-world-audio.js':'../../shared/mobile-world-audio.js';s.onload=()=>{const a=document.createElement('script');a.src='app.js';document.head.append(a)};s.onerror=()=>{document.getElementById('progress').textContent='天气与分区脚本无法加载，请检查分区资源。';window.RegionHost?.fail?.('../../shared/mobile-world-audio.js 加载失败')};document.head.append(s)})();
+</script>
+</body></html>
+

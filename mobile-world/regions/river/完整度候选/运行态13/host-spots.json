@@ -1,0 +1,165 @@
+{
+  "spots": [
+    {
+      "computerName": "白柱步道",
+      "spawn": "white-native",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -243.6,
+        27.2,
+        0.135
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "河畔落日",
+      "spawn": "desktop-0",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -64.43580932152629,
+        -123.47663819176779,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "宜黄河步道",
+      "spawn": "desktop-1",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -55.56683407706428,
+        -88.21643923789233,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "桥头",
+      "spawn": "desktop-2",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -74.96309327814669,
+        -179.67885599167374,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "对岸",
+      "spawn": "desktop-3",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -257.26859511029886,
+        -160.30510733622674,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "蓝调 · 水畔斜看桥",
+      "spawn": "desktop-4",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -69.70657854113797,
+        -145.04038891290003,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "蓝调 · 红柱廊与河面",
+      "spawn": "desktop-5",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -45.97968587016314,
+        -60.27310346971836,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "蓝调 · 桥上回望",
+      "spawn": "desktop-6",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -165.98188646343715,
+        -170.00621745705914,
+        1.6600000000000001
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "蓝调 · 石栏转角",
+      "spawn": "desktop-7",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -74.0703933670793,
+        -173.03599697276707,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "蓝调 · 廊北口望桥塔",
+      "spawn": "desktop-8",
+      "entry": "沿河与桥/完整度候选/运行态13/index.html",
+      "ENH": [
+        -48.42173683789128,
+        -59.20908008908103,
+        0.64
+      ],
+      "native": "layout.views -> site.point -> site.en, original H/yaw; exact white native EN",
+      "status": "runtime_geometry_playable"
+    },
+    {
+      "computerName": "文人卷桥 · 西口",
+      "spawn": "wenren-west",
+      "entry": "沿河与桥/完整度候选/卷桥与双梯/index.html",
+      "ENH": [
+        -322.663,
+        -440.092,
+        0.045
+      ],
+      "native": "original metric bridge centerline endpoints / exact native lotus callback",
+      "status": "existing_validated_geometry_playable"
+    },
+    {
+      "computerName": "文人卷桥 · 东口",
+      "spawn": "wenren-east",
+      "entry": "沿河与桥/完整度候选/卷桥与双梯/index.html",
+      "ENH": [
+        -42.337,
+        -524.0,
+        0.045
+      ],
+      "native": "original metric bridge centerline endpoints / exact native lotus callback",
+      "status": "existing_validated_geometry_playable"
+    },
+    {
+      "computerName": "莲栏望塔",
+      "spawn": "lotus-native",
+      "entry": "沿河与桥/完整度候选/卷桥与双梯/index.html",
+      "ENH": [
+        -90.173,
+        -335.21,
+        0.067
+      ],
+      "native": "original metric bridge centerline endpoints / exact native lotus callback",
+      "status": "existing_validated_geometry_playable"
+    }
+  ],
+  "pending": [
+    "上顿渡大桥",
+    "龙津大桥",
+    "红旗大桥"
+  ]
+}

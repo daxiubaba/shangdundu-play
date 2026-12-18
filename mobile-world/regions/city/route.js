@@ -1,0 +1,1 @@
+window.RouteReady=fetch('catalog.json').then(r=>r.json()).then(a=>{const p=a.find(x=>x.id===new URLSearchParams(location.search).get('spawn'));if(p&&p.backend!=='refined'){location.replace(p.entry+'?spawn='+encodeURIComponent(p.id));return true}return false});

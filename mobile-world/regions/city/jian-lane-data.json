@@ -1,0 +1,61 @@
+{
+  "road": {
+    "id": "osm/w275432441",
+    "name": "建设路",
+    "w": 8,
+    "sourceDisplayMeshWidth": 11,
+    "coords": [
+      [
+        -17.77,
+        -167.25
+      ],
+      [
+        114.98,
+        -188.26
+      ],
+      [
+        295.89,
+        -216.91
+      ],
+      [
+        456.33,
+        -320.66
+      ],
+      [
+        485.1,
+        -334.92
+      ],
+      [
+        517.3,
+        -341.32
+      ],
+      [
+        558.79,
+        -346.27
+      ],
+      [
+        755.23,
+        -376.23
+      ]
+    ],
+    "estimated": true
+  },
+  "bounds": [
+    25,
+    -193,
+    105,
+    -168
+  ],
+  "solids": [],
+  "source": "original desktop OSM data + actual refined GLB physical rays",
+  "actualMeshColliders": 0,
+  "sourceGLBHash": "0543b84229ddbce609a6838fc20cdac3b16e66177655fbda2fa730cad92fba8e",
+  "sourceGLBBytes": 12817112,
+  "coordinateFrame": "EN metres; Three(E,H,-N), no extra site transform",
+  "policy": {
+    "displayWidthNotDriveWidth": true,
+    "preferredHeading": -1.7277618007407134,
+    "requireMatchingSourceHash": true,
+    "extraOverlayNeedsRevalidation": true
+  }
+}

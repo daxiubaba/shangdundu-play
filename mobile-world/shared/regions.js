@@ -1,0 +1,1 @@
+﻿(function(g){g.MobileAmbientRegions={};for(const id of ['plaza','tower','river','longjin','city'])g.MobileAmbientRegions[id]=function(world,getNativeState){return g.installMobileAmbient({world,region:id,getNativeState})};})(globalThis);

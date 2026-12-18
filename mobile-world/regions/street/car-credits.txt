@@ -1,0 +1,2 @@
+原电脑版 parked-family / 可驾驶家用轿车同源：tevy Family Sedan v1 LOD1，原tevy-offline.glb完整保留，CC0 1.0。原项目来源说明：邓家街精修/车辆模块/集成说明.md。https://tevy.dev/models/family-sedan
+Three.js r160 MIT，许可见three.LICENSE.txt。道路为项目既有OSM数据及原创精修，© OpenStreetMap contributors / ODbL；宽度8m原为项目估计值，不改称实测。原模型材质与UV保留，原生驾驶指定漆色2c6272；同材质静态部件运行时合批，不改四轮绑定或总三角。
