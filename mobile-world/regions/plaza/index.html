@@ -30,7 +30,7 @@
 <script src="site-coordinates.js"></script>
 <script src="weather-adapter.js"></script>
 <script src="solid-cells.js"></script><script src="run-jump.js"></script><script src="connectors.js"></script><script>
-(()=>{const s=document.createElement('script');s.src=location.pathname.includes('/regions/plaza')?'../../shared/mobile-world-audio.js':'../../shared/mobile-world-audio.js';s.onload=()=>{const a=document.createElement('script');a.src='app-resilient.js';a.onerror=()=>{document.getElementById('progress').textContent='广场控制脚本未能下载，请重新打开或返回全区。';document.getElementById('loading-back').hidden=false};document.head.append(a)};s.onerror=()=>{document.getElementById('progress').textContent='天气与分区脚本无法加载，请检查分区资源。';window.RegionHost?.fail?.('../../shared/mobile-world-audio.js 加载失败')};document.head.append(s)})();
+(()=>{const s=document.createElement('script');s.src=location.pathname.includes('/regions/plaza')?'../../shared/mobile-world-audio.js':'../../shared/mobile-world-audio.js';s.onload=()=>{const a=document.createElement('script');a.src='app-plaza-spawn.js?cold=deffeb3f1e0a';a.onerror=()=>{document.getElementById('progress').textContent='广场控制脚本未能下载，请重新打开或返回全区。';document.getElementById('loading-back').hidden=false};document.head.append(a)};s.onerror=()=>{document.getElementById('progress').textContent='天气与分区脚本无法加载，请检查分区资源。';window.RegionHost?.fail?.('../../shared/mobile-world-audio.js 加载失败')};document.head.append(s)})();
 </script>
 </body></html>
 

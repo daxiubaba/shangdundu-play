@@ -7,6 +7,23 @@
   const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
   /* STREET_RUN_JUMP_V1 */let runJump=null;let jumpOffset=0;let shared=null,mode="walk",lift=0;let descriptor, heights, renderer, scene, camera, lighting, water, frame, disposed, current, pose, look, joystick;
+  /* PC_CORE_NEAR_V1 */let core=null,coreStaging=null,coreNavEpoch=0,coreRetryNavigation=null,coreRetryButton=null;function createCoreStream({plan,loadPart,afterBatch=()=>{},signal,status=()=>{}}){
+ const loaded=new Set(),pending=new Map(),zones=[];let chain=Promise.resolve(),restPromise=null,navigating=0,waiters=[],all=false,stopped=false;
+ const live=()=>{if(stopped||signal?.aborted)throw new DOMException('退出旧核心','AbortError')};
+ const boundsDistance=(x,z,b)=>Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-z,0,z-b[3]));
+ const at=(id,x,z)=>{const known=plan.spots.find(s=>s.id===id&&Math.hypot(s.x-x,s.z-z)<.01);return known||{id,x,z,parts:plan.bounds.flatMap((boxes,i)=>boxes.some(b=>boundsDistance(x,z,b)<=plan.radius)?[i]:[]),distances:plan.bounds.map(boxes=>Math.min(...boxes.map(b=>boundsDistance(x,z,b))))}};
+ const stats=()=>({loaded:loaded.size,total:plan.files.length,bytes:[...loaded].reduce((n,i)=>n+plan.files[i].bytes,0),all,navigating,zones:zones.map(z=>({id:z.id,x:z.x,z:z.z,r:z.r}))});
+ const notify=(stage,extra={})=>status(stage,{...stats(),...extra});
+ function ensure(i){live();if(loaded.has(i))return Promise.resolve();if(pending.has(i))return pending.get(i);const task=chain.then(async()=>{live();if(loaded.has(i))return;await loadPart(i);live();loaded.add(i);notify('part',{part:i})});chain=task.catch(()=>{});pending.set(i,task);task.finally(()=>pending.delete(i)).catch(()=>{});return task}
+ async function prepare(id,x,z,valid=()=>true){live();navigating++;const check=()=>{live();if(!valid())throw new DOMException('落点准备已过期','AbortError')};try{const s=at(id,x,z);for(const i of s.parts){check();await ensure(i)}check();await afterBatch();check();const missing=s.distances.filter((v,i)=>!loaded.has(i)),r=missing.length?Math.max(0,Math.min(...missing)-3):1e9;const old=zones.findIndex(z=>z.id===id);if(old>=0)zones.splice(old,1);zones.push({id,x,z,r});if(loaded.size===plan.files.length)all=true;notify('near-ready');return stats()}finally{navigating--;if(!navigating){waiters.splice(0).forEach(f=>f())}}}
+ function rest(){if(restPromise)return restPromise;restPromise=(async()=>{notify('loading');try{for(let i=0;i<plan.files.length;i++){live();while(navigating){await new Promise(r=>waiters.push(r));live()}await ensure(i)}live();await afterBatch();live();all=true;notify('ready');return stats()}catch(e){notify(e.name==='AbortError'?'cancelled':'failed',{error:e.message});throw e}finally{restPromise=null}})();return restPromise}
+ const abort=()=>waiters.splice(0).forEach(f=>f());signal?.addEventListener('abort',abort,{once:true});
+ return{dispose(){if(stopped)return;stopped=true;all=false;zones.length=0;loaded.clear();pending.clear();waiters.splice(0).forEach(f=>f());loadPart=async()=>{throw new DOMException('已退出','AbortError')};afterBatch=()=>{};status=()=>{}},prepare,rest,allows:(x,z)=>all||zones.some(s=>Math.hypot(x-s.x,z-s.z)<=s.r),stats,has:i=>loaded.has(i)};
+}
+
+  function coreRetryStatus(){if(disposed)return;const failed=state.coreDetails==='failed'||!!state.coreNavigationError;if(failed&&!coreRetryButton){const b=document.createElement('button');b.id='core-retry';b.type='button';b.onclick=async()=>{b.disabled=true;try{await(state.coreNavigationError&&coreRetryNavigation?coreRetryNavigation():core.rest()).catch(()=>false)}finally{if(!disposed){b.disabled=false;coreRetryStatus()}}};/* CORE_LOADING_UI_GLUE_V1 */(document.querySelector('[data-gm-panel=travel]')?.parentElement||document.querySelector('.gm-native')||$('modes').parentElement).append(b);coreRetryButton=b}if(coreRetryButton){coreRetryButton.hidden=!failed||state.phase==='preparing';coreRetryButton.textContent=coreRetryButton.disabled?'正在补齐街区…':state.coreNavigationError?'重试前往所选位置':'重试补齐街区'}}
+  function coreRefresh(){if(!jumpProbe)return;const next=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.geometry?.attributes.position&&!o.material?.isShaderMaterial&&!/leaf|leaves|foliage|water|grass/i.test(o.name+' '+o.material?.name))next.push(o)});scene.updateMatrixWorld(true);jumpProbe.refresh(next)}
+  function coreNavigate(id,x,z,apply){const token=++coreNavEpoch;stop();state.phase='preparing';state.pendingCore=id;state.coreNavigationError=null;coreRetryStatus();const retry=()=>coreNavigate(id,x,z,apply);coreRetryNavigation=retry;return core.prepare(id,x,z,()=>!disposed&&token===coreNavEpoch).then(()=>{if(disposed||token!==coreNavEpoch)return false;state.phase='ready';state.pendingCore=null;return apply()}).catch(e=>{if(disposed||token!==coreNavEpoch)return false;state.phase='ready';state.pendingCore=null;if(e.name!=='AbortError'){state.coreNavigationError=e.message;$('scope').textContent='目标街区未备齐，保留当前位置，可重试';coreRetryStatus()}return false})}
   const c0 = new T.Color(), speed = 2.85, mapImages = new Map();
   const reload = () => location.reload();
 
@@ -24,6 +41,7 @@
   }
   function goTo(id) {
     const s = descriptor?.spots.find(p => p.id === id);
+    if(s&&core&&['ready','preparing'].includes(state.phase)&&s.backend==='legacy'&&!core.allows(s.x,s.z)){return coreNavigate(id,s.x,s.z,()=>goTo(id))}if(s&&state.phase==='preparing'){coreNavEpoch++;state.phase='ready';state.pendingCore=null;stop()}
     if (!s || state.phase !== 'ready') return false;if(s.backend&&s.backend!=='legacy'){dispose();location.replace('../index.html?spawn='+encodeURIComponent(s.id));return true}
     stop();
     const floor = heightAt(s.x,s.z,s.foot,.58);
@@ -37,7 +55,7 @@
     for (const [name,b] of buttonMap) b.setAttribute('aria-current',String(name===id));
     return true;
   }
-  function dispose() {
+  function dispose() {coreNavEpoch++;core?.dispose();coreRetryButton?.remove();coreRetryButton=null;
     if (disposed) return disposed;
     stop();
     runJump?.dispose();jumpProbe?.dispose();owner.abort();shared?.dispose();
@@ -60,6 +78,7 @@
     return disposed;
   }
   window.RegionAPI = { id:'city', stop, getState, goTo, dispose,restore(s){if(!s?.pose)return false;const a=s.pose;if(!['x','z','foot','yaw','pitch'].every(k=>Number.isFinite(a[k])))return false;const f=heightAt(a.x,a.z,a.foot,.58);if(f==null)return false;stop();pose={...a,foot:f,y:f+eye};current=s.current;mode=['walk','air'].includes(s.mode)?s.mode:'walk';shared?.setMode(mode);if(s.weather){shared?.setWeather(s.weather.weather);shared?.setBlue(s.weather.blue)}state.light=s.light||'day';resetSize();WentaGameMenu.setLocation(descriptor.spots.find(v=>v.id===current)?.label||'河滨广场');return true} };
+  const nativeCoreRestore=RegionAPI.restore;RegionAPI.restore=function(s){const a=s?.pose;if(!a||!['x','z','foot','yaw','pitch'].every(k=>Number.isFinite(a[k]))||!core||!['ready','preparing'].includes(state.phase))return false;if(!core.allows(a.x,a.z)){return coreNavigate(s.current||'restore',a.x,a.z,()=>nativeCoreRestore(s))}coreNavEpoch++;state.phase='ready';return nativeCoreRestore(s)};RegionAPI.retryCoreNavigation=()=>coreRetryNavigation?.();
   const event = (item,type,fn,options) => item.addEventListener(type,fn,{...options,signal:owner.signal});
   event(window,'pagehide',dispose,{once:true});
   window.addEventListener('pageshow',e => { if(e.persisted) reload(); });
@@ -97,7 +116,7 @@
     await Promise.all(Array.from({length:5},async()=>{
       for(let i=next++;i<files.length;i=next++){
         const file=files[i];
-        if(file) mapImages.set(i,await imageFile(file.name));
+        if(file) mapImages.set(i,await imageFile('cold/'+file.name));
         if(++count%12===0)stage('加载路面与店铺贴图 '+count+'/'+files.length);
       }
     }));
@@ -106,7 +125,7 @@
     const maps=descriptor.textures.map(t=>{
       const image=mapImages.get(t.image);
       if(!image)return null;
-      const tex=new T.Texture(image);
+      const tex=new T.Texture(image);tex.userData.coldImage=t.image;
       tex.flipY=t.flipY;
       tex.wrapS=t.wrapS;tex.wrapT=t.wrapT;
       if(t.srgb)tex.colorSpace=T.SRGBColorSpace;
@@ -148,7 +167,7 @@
     meshes.add(geometry);
     const mesh=new T.Mesh(geometry,mats[record.mat]);
     mesh.renderOrder=record.order;
-    scene.add(mesh);
+    if(coreStaging)coreStaging.push(mesh);else scene.add(mesh);
   }
   function heightAt(x,z,h,allow=.26) {
     const w=descriptor.walk, i=Math.round((x-w.extent[0])/w.step), j=Math.round((z-w.extent[1])/w.step);
@@ -167,7 +186,7 @@
     for(let i=0;i<segments;i++)for(const [a,b] of [[dx/segments,0],[0,dz/segments]]){
       if(!a&&!b)continue;
       const x=pose.x+a,z=pose.z+b,h=heightAt(x,z,pose.foot);
-      if(h==null){state.prevented++;continue}
+      if(h==null||core&&!core.allows(x,z)){state.prevented++;state.coreBoundary=!!core&&!core.allows(x,z);continue}
       pose.x=x;pose.z=z;pose.foot=h;
     }
   }
@@ -262,17 +281,17 @@
   function animate(now) {
     if(disposed)return;
     const dt=Math.min(.045,(now-(prior||now))/1000),before=state.prevented;prior=now;
-    if(!document.hidden&&$('quick-shade').hidden&&!WentaGameMenu.isOpen()){
+    if(state.phase==='ready'&&!document.hidden&&$('quick-shade').hidden&&!WentaGameMenu.isOpen()){
       const down=(...k)=>Number(k.some(key=>keys.has(key)));
       const f=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')-(joystick?.y||0);
       const s=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+(joystick?.x||0);
       const unit=speed*dt/Math.max(1,Math.hypot(f,s));
-      if(mode==='air'){pose.y=Math.max(.8,Math.min(120,pose.y+(lift+down('Space')-down('KeyQ'))*dt*6));pose.x+=(s*Math.cos(pose.yaw)-f*Math.sin(pose.yaw))*unit;pose.z+=(-s*Math.sin(pose.yaw)-f*Math.cos(pose.yaw))*unit;}else if(runJump)runJump.update(dt,{f,s,yaw:pose.yaw});else if(f||s)move((s*Math.cos(pose.yaw)-f*Math.sin(pose.yaw))*unit,(-s*Math.sin(pose.yaw)-f*Math.cos(pose.yaw))*unit);
+      if(mode==='air'){pose.y=Math.max(.8,Math.min(120,pose.y+(lift+down('Space')-down('KeyQ'))*dt*6));const ax=pose.x+(s*Math.cos(pose.yaw)-f*Math.sin(pose.yaw))*unit,az=pose.z+(-s*Math.sin(pose.yaw)-f*Math.cos(pose.yaw))*unit;if(!core||core.allows(ax,az)){pose.x=ax;pose.z=az}else{state.prevented++;state.coreBoundary=true}}else if(runJump)runJump.update(dt,{f,s,yaw:pose.yaw});else if(f||s)move((s*Math.cos(pose.yaw)-f*Math.sin(pose.yaw))*unit,(-s*Math.sin(pose.yaw)-f*Math.cos(pose.yaw))*unit);
     }
     if(state.prevented>before&&now-lastHint>1500){
       lastHint=now;
       const near=pose.x<descriptor.walk.extent[0]+1||pose.x>descriptor.walk.extent[2]-1||pose.z<descriptor.walk.extent[1]+1||pose.z>descriptor.walk.extent[3]-1;
-      $('scope').textContent=near?'已到广场分区边界':'实体与高差请绕行';
+      $('scope').textContent=state.coreBoundary?(state.coreDetails==='failed'?'后续街区加载中断，近处仍可走；菜单里可重试':'相邻街区仍在加载，请稍候或使用地点菜单'):near?'已到广场分区边界':'实体与高差请绕行';
     } else if(now-lastHint>1900&&lastHint){
       $('scope').textContent=descriptor.spots.find(x=>x.id===current).label;
       lastHint=0;
@@ -308,24 +327,15 @@
     state.expected=descriptor.files.reduce((n,f)=>n+f.bytes,0)+descriptor.textureFiles.reduce((n,f)=>n+(f?.bytes||0),0);
     await imagePool(descriptor.textureFiles);
     const mats=createMaterials();
-    for(const part of descriptor.files){
-      stage('正在建立场景 '+Math.round(100*state.downloaded/state.expected)+'%');
-      const res=await fetch(part.file,{signal:owner.signal});
-      if(!res.ok)throw Error(part.file+' '+res.status);
-      let transferred=0;
-      if(!globalThis.DecompressionStream)throw Error('当前浏览器不支持解压场景资源，请升级系统浏览器。');
-      const stream=res.body.pipeThrough(new TransformStream({transform(chunk,controller){transferred+=chunk.byteLength;controller.enqueue(chunk)}})).pipeThrough(new DecompressionStream('gzip'));
-      const payload=await new Response(stream).arrayBuffer();if(transferred!==part.bytes)throw Error(part.file+' 分片长度不符');state.downloaded+=transferred;
-      if(payload.byteLength!==part.rawBytes)throw Error(part.file+' 分片长度不符');
-      for(const mesh of part.meshes)addGeometry(payload,mesh,mats);
-    }
-    heights=new Int16Array(await request(descriptor.walk.path));
-    if(heights.length!==descriptor.walk.width*descriptor.walk.depth*2)throw Error('通行采样长度不符');
+    const spatial=await request('core-spatial.json','json');if(spatial.files.length!==descriptor.files.length||spatial.files.some((f,i)=>f.file!==descriptor.files[i].file||f.bytes!==descriptor.files[i].bytes||f.rawBytes!==descriptor.files[i].rawBytes))throw Error('空间清单与原分片不符');
+    heights=new Int16Array(await request(descriptor.walk.path));if(heights.length!==descriptor.walk.width*descriptor.walk.depth*2)throw Error('通行采样长度不符');
+    core=createCoreStream({plan:spatial,signal:owner.signal,afterBatch:coreRefresh,status:(stage,v)=>{state.coreStream=v;if(['loading','ready','failed','cancelled'].includes(stage))state.coreDetails=stage;coreRetryStatus()},loadPart:async(i)=>{const part=descriptor.files[i];stage('准备真实近景与碰撞 '+(core?.stats().loaded||0)+'/'+descriptor.files.length);const res=await fetch(part.file,{signal:owner.signal});if(!res.ok)throw Error(part.file+' '+res.status);let transferred=0;const stream=res.body.pipeThrough(new TransformStream({transform(chunk,c){transferred+=chunk.byteLength;c.enqueue(chunk)}})).pipeThrough(new DecompressionStream('gzip')),payload=await new Response(stream).arrayBuffer();if(owner.signal.aborted)throw new DOMException('退出','AbortError');if(transferred!==part.bytes||payload.byteLength!==part.rawBytes)throw Error(part.file+' 分片长度不符');const staged=[];coreStaging=staged;try{for(const record of part.meshes)addGeometry(payload,record,mats);for(const o of staged)scene.add(o);state.downloaded+=transferred} catch(e){for(const o of staged){o.removeFromParent();meshes.delete(o.geometry);o.geometry.dispose()}throw e}finally{coreStaging=null}}});RegionAPI.coreStream={stats:core.stats,allows:core.allows};RegionAPI.retryCoreDetails=()=>core.rest();
+    const initial=descriptor.spots.find(s=>s.id===q.get('spawn')&&s.backend==='legacy')||descriptor.spots.find(s=>s.backend==='legacy');let coreSaved=null;if(q.get('restore')==='1'){try{const v=JSON.parse(sessionStorage.getItem('sd6:pose:city'));if(v?.pose&&['x','z','foot','yaw','pitch'].every(k=>Number.isFinite(v.pose[k]))&&descriptor.spots.some(s=>s.id===v.current&&s.backend==='legacy'))coreSaved=v}catch{}}if(coreSaved)await core.prepare(coreSaved.current,coreSaved.pose.x,coreSaved.pose.z);else await core.prepare(initial.id,initial.x,initial.z);state.coreDetails='partial';
     setLight('day');addControls();
     state.phase='ready';
-    if(!goTo(q.get('spawn')||descriptor.spots[0].id)&&!goTo(descriptor.spots[0].id))throw Error('入口不在可走地面内');
+    if(coreSaved){if(!nativeCoreRestore(coreSaved))throw Error('保存位置不在可走地面内')}else if(!goTo(q.get('spawn')||descriptor.spots[0].id)&&!goTo(descriptor.spots[0].id))throw Error('入口不在可走地面内');
     shared=createNativeWeather({T,scene,camera,hemi:lighting.hemi,sun:lighting.sun,stop,setLift:v=>lift=v,positionEN:()=>site.en([pose.x,pose.z]),modes:['walk','air'],setMode(m){if(m==='walk'){const h=heightAt(pose.x,pose.z,pose.foot,.65);if(h==null)return false;pose.foot=h;pose.y=h+eye}mode=m;document.body.dataset.mode=m;return true},afterWeather(v){setLight(v.blue?'night':v.id==='sunset'?'dusk':'day');const w=window.weatherScene;w.cover.value=Math.max(.3,v.cloud*.8);if(!v.blue&&v.id!=='sunset'){w.low.value.lerp(new T.Color(0x9aa8ad),v.cloud*.65);w.high.value.lerp(new T.Color(0x89969d),v.cloud*.8);lighting.sun.intensity*=1-v.cloud*.75;lighting.hemi.intensity*=1-v.cloud*.15}scene.fog=new T.FogExp2(v.blue?0x334b63:0xb4ced9,v.fog>.8?.012:.0032+v.fog*.003)}});RegionAPI.world=shared;RegionAPI.native={positionEN:()=>site.en([pose.x,pose.z]),floorAtEN(E,N){const p=site.fromEN([E,N]);return heightAt(...p,pose.foot,.65)}};const modeBox=$('modes');modeBox.hidden=false;for(const [label,value]of [['步行','walk'],['无人机','air']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>shared.setMode(value);modeBox.append(b)}for(const [label,value]of [['升高',1],['降低',-1]]){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);lift=value};b.onpointerup=b.onpointercancel=()=>lift=0;modeBox.append(b)}const solids=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.geometry?.attributes.position&&!o.material?.isShaderMaterial&&!/leaf|leaves|foliage|water|grass/i.test(o.name+' '+o.material?.name))solids.push(o)});jumpProbe=createRunJumpMeshProbe(T,solids,{eye});runJump=installMobileRunJump({pose:()=>pose,mode:()=>mode,enabled:()=>state.phase==='ready'&&mode==='walk'&&!document.hidden&&$('quick-shade').hidden&&!WentaGameMenu.isOpen(),clearNativeInput:()=>{keys.clear();look=joystick=null;lift=0},setEye:v=>jumpOffset=v,clearance:(p,r)=>jumpProbe.clearance(p,r),move:(dx,dz,opts)=>{const h=heightAt(pose.x+dx,pose.z+dz,pose.foot);if(h===null)return;if(jumpProbe.canSweep(pose,dx,dz,opts.offset,[Math.max(.14,h-pose.foot+.025),.55,1.05,eye+.16+opts.offset]))move(dx,dz)}},{eye,walkSpeed:speed});RegionAPI.runJump=runJump;$('loading').hidden=true;frame=requestAnimationFrame(animate);
-    state.readyMS=Math.round(performance.now()-started);
+    state.readyMS=Math.round(performance.now()-started);requestAnimationFrame(()=>{if(!disposed)void core.rest().catch(()=>{})});/* COLD_CORE_TEXTURE_V1 */let fullBusy=false;const fullTextures=async()=>{if(fullBusy||disposed)return;fullBusy=true;state.textureDetails='loading';try{for(let i=0;i<descriptor.textureFiles.length;i++){const file=descriptor.textureFiles[i];if(!file)continue;const image=await imageFile(file.name);if(disposed)return;for(const t of textures)if(t.userData.coldImage===i){t.image=image;t.needsUpdate=true}}state.textureDetails='ready'}catch(e){if(e.name!=='AbortError'){state.textureDetails='failed';state.textureError=e.message}}finally{fullBusy=false}};RegionAPI.retryTextureDetails=fullTextures;requestAnimationFrame(()=>{if(!disposed)void fullTextures()});
     requestAnimationFrame(()=>{if(state.phase==='ready')window.RegionHost?.ready?.()});
   }
   boot().catch(fail);
