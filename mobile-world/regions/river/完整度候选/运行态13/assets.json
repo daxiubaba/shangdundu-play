@@ -1,1 +1,30 @@
-{"pillar": {"bytes": 1145032, "files": ["../../\u8865\u5168/assets/pillar-0.bin"], "sha256": "fe1fad13873c1b13cd07e877570482151281b6b0a4895c179e1eec9881952f54"}, "rail": {"bytes": 395764, "files": ["../../\u8865\u5168/assets/rail-0.bin"], "sha256": "2f8dd0a20c706ec83f9f9073d67cbf41dc7a59465944994f8be4dbe26680efbc"}, "lamp": {"bytes": 142392, "files": ["../../\u8865\u5168/assets/lamp-0.bin"], "sha256": "0bb933984aafa302c22ecaaca37d356619ac0a0218457bcf062363ade977f90f"}, "paving": {"bytes": 372684, "files": ["../../\u8865\u5168/assets/paving-0.bin"], "sha256": "02f22a3fbc8b24a609ae54638bdbe32146254c3f74b034fb55e8f43fe52555b9"}}
+{
+  "pillar": {
+    "bytes": 439236,
+    "files": [
+      "../../补全/assets/pillar.v2.glb"
+    ],
+    "sha256": "e6b58be88738b4884a9ba229e27ebe47ee8c721a151e3c4c44cf9ad15366548c"
+  },
+  "rail": {
+    "bytes": 99424,
+    "files": [
+      "../../补全/assets/rail.v2.glb"
+    ],
+    "sha256": "833c5afd9397b83a79ba995d43a60a80a6667ccbaf39ebf98432b3dd2444f811"
+  },
+  "lamp": {
+    "bytes": 38620,
+    "files": [
+      "../../补全/assets/lamp.v2.glb"
+    ],
+    "sha256": "15ffab27b451eb5dae5c646bf8a631fe4db2e3ab62cd6818fcbbd1924e423849"
+  },
+  "paving": {
+    "bytes": 133760,
+    "files": [
+      "../../补全/assets/paving.v2.glb"
+    ],
+    "sha256": "d22318747bc81ea82454566ba153545203c1a9b11f7e95ec9dcc3320755dd65b"
+  }
+}

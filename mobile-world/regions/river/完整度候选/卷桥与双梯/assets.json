@@ -1,1 +1,44 @@
-{"bridge": {"bytes": 11039556, "files": ["../../\u8865\u5168/assets/bridge-twin-0.bin", "../../\u8865\u5168/assets/bridge-twin-1.bin", "../../\u8865\u5168/assets/bridge-twin-2.bin"], "sha256": "d702b0c207b990fe6a9da4798ab2f2fcc9f2ea4bbca1e915f8b10bdbd5288df3"}, "lotus": {"bytes": 6084680, "files": ["../../static/lotus-0.bin", "../../static/lotus-1.bin"], "sha256": "fa99fee22299003f5e98ccfe17d116422d717cf38055490dba2c8d7693b5671c"}, "shore": {"bytes": 10598972, "files": ["../../static/shore-0.bin", "../../static/shore-1.bin", "../../static/shore-2.bin"], "sha256": "bcfd821a78f181ae3ff1c3d4b1e1e5d1a1a90eb934ec86f389c4595042e40052"}, "forest": {"bytes": 2375820, "files": ["../../static/forest-0.bin"], "sha256": "2a27abf9f585c862443273ebcf217e9646977fbe47b4a85918d3ea77615c9d1c"}, "tower": {"bytes": 2413188, "files": ["../../static/tower-0.bin"], "sha256": "0e9415a8c13d955cd34c3e43bcb84df8616cec9ef64c723f09cf8151e48afbf7"}, "stairs": {"bytes": 1034156, "files": ["../../\u8865\u5168/assets/twin-stairs-0.bin"], "sha256": "32e3e5b5a5b379aea407a5d15c362707587d02a721444ddda78df42e2bffeddb"}}
+{
+  "bridge": {
+    "bytes": 3846884,
+    "files": [
+      "../../补全/assets/bridge-twin.v2.glb"
+    ],
+    "sha256": "996cef0c28c0591d2912d76965f9055986b0140a8d0a80df81eefc8358e7556e"
+  },
+  "lotus": {
+    "bytes": 2398304,
+    "files": [
+      "../../static/lotus.v2.glb"
+    ],
+    "sha256": "1323454b934adaa49b37ee056e41a457afbb2d29e22df39a46901e02dcf01ed1"
+  },
+  "shore": {
+    "bytes": 4247644,
+    "files": [
+      "../../static/shore.v2.glb"
+    ],
+    "sha256": "d436370e28a797ffb3cfda7d76f18eaf7ecf87217a6c15dd75ea032d02c7242d"
+  },
+  "forest": {
+    "bytes": 818604,
+    "files": [
+      "../../static/forest.v2.glb"
+    ],
+    "sha256": "6f6b187d783bfd336c9138526f1bca502ffd5a856c811577ee3434239cf478fb"
+  },
+  "tower": {
+    "bytes": 979356,
+    "files": [
+      "../../static/tower.v2.glb"
+    ],
+    "sha256": "4fd49559140e11aef00033bb285811266f8d798c18883adf9d61f821a13ef4e3"
+  },
+  "stairs": {
+    "bytes": 379652,
+    "files": [
+      "../../补全/assets/twin-stairs.v2.glb"
+    ],
+    "sha256": "2c820734302595c7bc7f41342eeea5238e58f6557f41b318e139f662090aff2b"
+  }
+}

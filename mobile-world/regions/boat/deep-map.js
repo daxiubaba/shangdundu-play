@@ -1,0 +1,1 @@
+window.DeepModels={"boat":{"file":"deep/boat-6cd7f0dcbd20a6c7.glb.gz","raw":2427892,"removed":0},"pond":{"file":"deep/pond-6d6445fcc0574bc3.glb.gz","raw":2356500,"removed":0},"gate":{"file":"deep/gate-577a288b0b1b09f4.glb.gz","raw":463984,"removed":0}};

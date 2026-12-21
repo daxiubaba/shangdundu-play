@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   'use strict';
   const T = THREE, owner = new AbortController(), meshes = new Set(), materials = new Set(), textures = new Set();
   const state = { id:'plaza', phase:'loading', light:'day', downloaded:0, prevented:0 };
@@ -305,11 +305,11 @@
     const canvas=renderer.domElement, stick=$('stick');
     const axis=(e,r)=>[e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2];
     function drawStick(e){
-      const [x,y]=axis(e,stick.getBoundingClientRect()),scale=Math.max(32,Math.hypot(x,y));
-      joystick.x=x/scale;joystick.y=y/scale;
+      const [x,y]=axis(e,stick.getBoundingClientRect()),d=Math.hypot(x,y),gain=d>8?Math.min(1,(d-8)/24)/d:0;
+      joystick.x=x*gain;joystick.y=y*gain;
       $('nub').style.transform='translate('+joystick.x*27+'px,'+joystick.y*27+'px)';
     }
-    event(stick,'pointerdown',e=>{if(joystick)return;stick.setPointerCapture(e.pointerId);joystick={id:e.pointerId,x:0,y:0};drawStick(e)});
+    event(stick,'pointerdown',e=>{if(joystick)return;stick.setPointerCapture(e.pointerId);joystick={id:e.pointerId,x:0,y:0}});
     event(stick,'pointermove',e=>{if(joystick?.id===e.pointerId)drawStick(e)});
     for (const type of ['pointerup','pointercancel','lostpointercapture'])event(stick,type,e=>{if(joystick?.id===e.pointerId){joystick=null;$('nub').style.transform=''}});
     event(canvas,'pointerdown',e=>{if(look)return;canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY}});
@@ -455,7 +455,7 @@
   }
   const queue=[];let running=0;
   function pump(){
-    while(running<2&&queue.length&&!disposed){
+    while(running<4&&queue.length&&!disposed){
       queue.sort((a,b)=>b.priority-a.priority);
       const j=queue.shift();running++;
       transfer(j.f).then(j.res,j.rej).finally(()=>{running--;pump()});
@@ -476,7 +476,7 @@
     maskByMaterial.delete(id);
   }
   function pumpMaterials(){
-    while(!disposed&&!owner.signal.aborted&&materialWorkers<2&&pendingMaterials.size){
+    while(!disposed&&!owner.signal.aborted&&materialWorkers<3&&pendingMaterials.size){
       const id=pendingMaterials.values().next().value;
       pendingMaterials.delete(id);materialActive.add(id);materialWorkers++;
       dress(id).then(()=>{materialRetry.delete(id)},error=>{

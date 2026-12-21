@@ -1,0 +1,1 @@
+window.DeepModels={"deng":{"file":"deep/deng-ab40886b174453ef.glb.gz","raw":6461072,"removed":820,"wire":3312342},"jian":{"file":"deep/jian-009ec851ec8d35fd.glb.gz","raw":2512004,"removed":808,"wire":1248699}};
